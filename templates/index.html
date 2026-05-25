@@ -4,66 +4,203 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bus Pass Booking System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: Arial, sans-serif; background: #f0f4f8; min-height: 100vh; padding: 20px; }
-        h1 { text-align: center; color: #2d3748; margin-bottom: 30px; font-size: 2em; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 25%, #4facfe 75%, #00f2fe 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+        h1 {
+            text-align: center;
+            color: white;
+            font-size: 2.5em;
+            font-weight: 700;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 30px;
+            font-size: 1em;
+        }
         .container { max-width: 900px; margin: 0 auto; }
-        .card { background: white; border-radius: 12px; padding: 24px; margin-bottom: 24px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        h2 { color: #4a5568; margin-bottom: 16px; }
-        .form-group { margin-bottom: 16px; }
-        label { display: block; color: #4a5568; margin-bottom: 6px; font-weight: bold; }
-        input, select { width: 100%; padding: 10px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; }
-        button { width: 100%; padding: 12px; background: #4c51bf; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; margin-top: 8px; }
-        button:hover { background: #434190; }
-        .message { padding: 12px; border-radius: 8px; margin-top: 12px; text-align: center; font-weight: bold; display: none; }
-        .success { background: #c6f6d5; color: #276749; }
-        .error { background: #fed7d7; color: #9b2c2c; }
+        .card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 24px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+        }
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .form-group { margin-bottom: 18px; }
+        label {
+            display: block;
+            color: #555;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e8e8e8;
+            border-radius: 12px;
+            font-size: 14px;
+            font-family: 'Poppins', sans-serif;
+            transition: border-color 0.3s;
+            outline: none;
+        }
+        input:focus, select:focus { border-color: #f5576c; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 8px 25px rgba(245,87,108,0.4);
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(245,87,108,0.5); }
+        .message {
+            padding: 14px;
+            border-radius: 12px;
+            margin-top: 14px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        .success { background: linear-gradient(135deg, #84fab0, #8fd3f4); color: #1a6b3a; }
+        .error { background: linear-gradient(135deg, #ffecd2, #fcb69f); color: #8b3a2a; }
         table { width: 100%; border-collapse: collapse; }
-        th { background: #4c51bf; color: white; padding: 10px; text-align: left; }
-        td { padding: 10px; border-bottom: 1px solid #e2e8f0; }
-        tr:hover { background: #f7fafc; }
-        .refresh-btn { width: auto; padding: 8px 20px; background: #38a169; margin-bottom: 12px; }
-        .refresh-btn:hover { background: #276749; }
+        th {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        th:first-child { border-radius: 10px 0 0 0; }
+        th:last-child { border-radius: 0 10px 0 0; }
+        td { padding: 12px 16px; border-bottom: 1px solid #f0f0f0; font-size: 0.9em; color: #444; }
+        tr:hover td { background: #f8f9ff; }
+        .refresh-btn {
+            width: auto;
+            padding: 10px 24px;
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            box-shadow: 0 8px 25px rgba(79,172,254,0.4);
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+        .refresh-btn:hover { box-shadow: 0 12px 30px rgba(79,172,254,0.5); }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .stat-number { font-size: 2em; font-weight: 700; background: linear-gradient(135deg, #f093fb, #f5576c); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .stat-label { color: #888; font-size: 0.85em; margin-top: 4px; }
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75em;
+            font-weight: 600;
+        }
+        .badge-monthly { background: #ffecd2; color: #d4701a; }
+        .badge-quarterly { background: #d4f8e8; color: #1a7a4a; }
+        .badge-yearly { background: #dce8ff; color: #1a4ad4; }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>Bus Pass System</h1>
+        <h1>🚌 Bus Pass Booking</h1>
+        <p class="subtitle">Fast, secure and seamless bus pass booking experience</p>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalBookings">0</div>
+                <div class="stat-label">Total Bookings</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">5</div>
+                <div class="stat-label">Available Routes</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">3</div>
+                <div class="stat-label">Pass Types</div>
+            </div>
+        </div>
+
         <div class="card">
-            <h2>Book a Bus Pass</h2>
-            <div class="form-group">
-                <label>Full Name</label>
-                <input type="text" id="name" placeholder="Enter your name" />
+            <h2>🎫 Book a Bus Pass</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="name" placeholder="Enter your name" />
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="email" placeholder="Enter your email" />
+                </div>
             </div>
-            <div class="form-group">
-                <label>Email Address</label>
-                <input type="email" id="email" placeholder="Enter your email" />
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Select Route</label>
+                    <select id="route">
+                        <option value="">-- Select Route --</option>
+                        <option value="Route 1: Chennai Central - Tambaram">Route 1: Chennai Central - Tambaram</option>
+                        <option value="Route 2: Koyambedu - Sholinganallur">Route 2: Koyambedu - Sholinganallur</option>
+                        <option value="Route 3: Anna Nagar - OMR">Route 3: Anna Nagar - OMR</option>
+                        <option value="Route 4: Perambur - Guindy">Route 4: Perambur - Guindy</option>
+                        <option value="Route 5: Ambattur - T.Nagar">Route 5: Ambattur - T.Nagar</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Pass Type</label>
+                    <select id="pass_type">
+                        <option value="Monthly">Monthly</option>
+                        <option value="Quarterly">Quarterly</option>
+                        <option value="Yearly">Yearly</option>
+                    </select>
+                </div>
             </div>
-            <div class="form-group">
-                <label>Select Route</label>
-                <select id="route">
-                    <option value="">-- Select Route --</option>
-                    <option value="Route 1: Chennai Central - Tambaram">Route 1: Chennai Central - Tambaram</option>
-                    <option value="Route 2: Koyambedu - Sholinganallur">Route 2: Koyambedu - Sholinganallur</option>
-                    <option value="Route 3: Anna Nagar - OMR">Route 3: Anna Nagar - OMR</option>
-                    <option value="Route 4: Perambur - Guindy">Route 4: Perambur - Guindy</option>
-                    <option value="Route 5: Ambattur - T.Nagar">Route 5: Ambattur - T.Nagar</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>Pass Type</label>
-                <select id="pass_type">
-                    <option value="Monthly">Monthly</option>
-                    <option value="Quarterly">Quarterly</option>
-                    <option value="Yearly">Yearly</option>
-                </select>
-            </div>
-            <button onclick="bookPass()">Book Bus Pass</button>
+            <button onclick="bookPass()">🎟️ Book Bus Pass</button>
             <div class="message" id="message"></div>
         </div>
+
         <div class="card">
-            <h2>All Bookings</h2>
+            <h2>📋 All Bookings</h2>
             <button class="refresh-btn" onclick="loadPasses()">🔄 Refresh</button>
             <table>
                 <thead>
@@ -79,6 +216,7 @@
             </table>
         </div>
     </div>
+
     <script>
         async function bookPass() {
             const name = document.getElementById("name").value.trim();
@@ -108,13 +246,15 @@
         async function loadPasses() {
             const res = await fetch("/passes");
             const passes = await res.json();
+            document.getElementById("totalBookings").textContent = passes.length;
             const tbody = document.getElementById("passesTable");
-            tbody.innerHTML = passes.map(p => `
+            tbody.innerHTML = passes.length === 0 ? '<tr><td colspan="5" style="text-align:center;color:#aaa;padding:30px">No bookings yet!</td></tr>' :
+            passes.map(p => `
                 <tr>
-                    <td>${p.name}</td>
+                    <td><strong>${p.name}</strong></td>
                     <td>${p.email}</td>
                     <td>${p.route}</td>
-                    <td>${p.pass_type}</td>
+                    <td><span class="badge badge-${p.pass_type.toLowerCase()}">${p.pass_type}</span></td>
                     <td>${p.booked_at}</td>
                 </tr>
             `).join("");
