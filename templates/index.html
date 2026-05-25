@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bus Pass Booking System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f0f4f8; min-height: 100vh; padding: 20px; }
+        h1 { text-align: center; color: #2d3748; margin-bottom: 30px; font-size: 2em; }
+        .container { max-width: 900px; margin: 0 auto; }
+        .card { background: white; border-radius: 12px; padding: 24px; margin-bottom: 24px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h2 { color: #4a5568; margin-bottom: 16px; }
+        .form-group { margin-bottom: 16px; }
+        label { display: block; color: #4a5568; margin-bottom: 6px; font-weight: bold; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; }
+        button { width: 100%; padding: 12px; background: #4c51bf; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; margin-top: 8px; }
+        button:hover { background: #434190; }
+        .message { padding: 12px; border-radius: 8px; margin-top: 12px; text-align: center; font-weight: bold; display: none; }
+        .success { background: #c6f6d5; color: #276749; }
+        .error { background: #fed7d7; color: #9b2c2c; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #4c51bf; color: white; padding: 10px; text-align: left; }
+        td { padding: 10px; border-bottom: 1px solid #e2e8f0; }
+        tr:hover { background: #f7fafc; }
+        .refresh-btn { width: auto; padding: 8px 20px; background: #38a169; margin-bottom: 12px; }
+        .refresh-btn:hover { background: #276749; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Bus Pass System</h1>
+        <div class="card">
+            <h2>Book a Bus Pass</h2>
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="name" placeholder="Enter your name" />
+            </div>
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="email" placeholder="Enter your email" />
+            </div>
+            <div class="form-group">
+                <label>Select Route</label>
+                <select id="route">
+                    <option value="">-- Select Route --</option>
+                    <option value="Route 1: Chennai Central - Tambaram">Route 1: Chennai Central - Tambaram</option>
+                    <option value="Route 2: Koyambedu - Sholinganallur">Route 2: Koyambedu - Sholinganallur</option>
+                    <option value="Route 3: Anna Nagar - OMR">Route 3: Anna Nagar - OMR</option>
+                    <option value="Route 4: Perambur - Guindy">Route 4: Perambur - Guindy</option>
+                    <option value="Route 5: Ambattur - T.Nagar">Route 5: Ambattur - T.Nagar</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Pass Type</label>
+                <select id="pass_type">
+                    <option value="Monthly">Monthly</option>
+                    <option value="Quarterly">Quarterly</option>
+                    <option value="Yearly">Yearly</option>
+                </select>
+            </div>
+            <button onclick="bookPass()">Book Bus Pass</button>
+            <div class="message" id="message"></div>
+        </div>
+        <div class="card">
+            <h2>All Bookings</h2>
+            <button class="refresh-btn" onclick="loadPasses()">🔄 Refresh</button>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Route</th>
+                        <th>Pass Type</th>
+                        <th>Booked At</th>
+                    </tr>
+                </thead>
+                <tbody id="passesTable"></tbody>
+            </table>
+        </div>
+    </div>
+    <script>
+        async function bookPass() {
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const route = document.getElementById("route").value;
+            const pass_type = document.getElementById("pass_type").value;
+            if (!name || !email || !route) {
+                showMessage("Please fill all fields!", false);
+                return;
+            }
+            const res = await fetch("/book", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({name, email, route, pass_type})
+            });
+            const data = await res.json();
+            showMessage(data.message, data.success);
+            if (data.success) loadPasses();
+        }
+        function showMessage(msg, success) {
+            const el = document.getElementById("message");
+            el.textContent = msg;
+            el.className = "message " + (success ? "success" : "error");
+            el.style.display = "block";
+            setTimeout(() => el.style.display = "none", 4000);
+        }
+        async function loadPasses() {
+            const res = await fetch("/passes");
+            const passes = await res.json();
+            const tbody = document.getElementById("passesTable");
+            tbody.innerHTML = passes.map(p => `
+                <tr>
+                    <td>${p.name}</td>
+                    <td>${p.email}</td>
+                    <td>${p.route}</td>
+                    <td>${p.pass_type}</td>
+                    <td>${p.booked_at}</td>
+                </tr>
+            `).join("");
+        }
+        loadPasses();
+    </script>
+</body>
+</html>
